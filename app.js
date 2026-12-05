@@ -2,6 +2,8 @@ let allData = [];
 let visibleLimit = 50;
 let onlyFav = false;
 let favorites = new Set(JSON.parse(localStorage.getItem("sscasn_geo_favs") || "[]"));
+let selectedInstansi = new Set();
+let allInstansiStats = [];
 let compareList = [];
 let chartInstansiInstance = null;
 let chartGajiInstance = null;
@@ -113,6 +115,90 @@ function enrichItem(item, index) {
   };
 }
 
+// --- MULTI-SELECT DROPDOWN INSTANSI ---
+function buildInstansiDropdown(data) {
+  const counts = {};
+  data.forEach(d => {
+    const inst = d.instansi || "Lainnya";
+    counts[inst] = (counts[inst] || 0) + (d.kebutuhan || 1);
+  });
+  allInstansiStats = Object.entries(counts).sort((a, b) => a[0].localeCompare(b[0]));
+  renderInstansiCheckboxes("");
+}
+
+function renderInstansiCheckboxes(keyword) {
+  const kw = keyword.toLowerCase();
+  const container = document.getElementById("instansiCheckboxList");
+  const filteredInst = allInstansiStats.filter(([name]) => name.toLowerCase().includes(kw));
+
+  if (!filteredInst.length) {
+    container.innerHTML = `<p class="p-3 text-center text-slate-400">Instansi tidak ditemukan.</p>`;
+    return;
+  }
+
+  container.innerHTML = filteredInst.map(([name, kuota]) => {
+    const checked = selectedInstansi.has(name) ? "checked" : "";
+    const escapedName = name.replace(/"/g, "&quot;");
+    return `
+      <label class="flex items-center justify-between gap-2 p-2 hover:bg-blue-50 cursor-pointer">
+        <span class="flex items-center gap-2 min-w-0">
+          <input type="checkbox" value="${escapedName}" ${checked} onchange="toggleInstansiItem(this)" class="rounded text-blue-600 shrink-0" />
+          <span class="truncate text-slate-700" title="${escapedName}">${name}</span>
+        </span>
+        <span class="text-[10px] font-semibold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded shrink-0">${kuota}</span>
+      </label>
+    `;
+  }).join("");
+}
+
+function toggleInstansiDropdown() {
+  document.getElementById("instansiDropdownMenu").classList.toggle("hidden");
+}
+
+function filterInstansiList() {
+  const kw = document.getElementById("searchInstansiInput").value;
+  renderInstansiCheckboxes(kw);
+}
+
+function toggleInstansiItem(checkbox) {
+  const val = checkbox.value;
+  if (checkbox.checked) selectedInstansi.add(val);
+  else selectedInstansi.delete(val);
+  updateInstansiLabel();
+  render(true);
+}
+
+function resetInstansi() {
+  selectedInstansi.clear();
+  document.getElementById("searchInstansiInput").value = "";
+  renderInstansiCheckboxes("");
+  updateInstansiLabel();
+  render(true);
+}
+
+function updateInstansiLabel() {
+  const lbl = document.getElementById("lblInstansiSelected");
+  const btn = document.getElementById("btnInstansiDropdown");
+  if (selectedInstansi.size === 0) {
+    lbl.innerText = "Semua Instansi";
+    btn.classList.remove("border-blue-500", "bg-blue-50/40");
+  } else if (selectedInstansi.size === 1) {
+    lbl.innerText = [...selectedInstansi][0];
+    btn.classList.add("border-blue-500", "bg-blue-50/40");
+  } else {
+    lbl.innerText = `${selectedInstansi.size} Instansi Dipilih`;
+    btn.classList.add("border-blue-500", "bg-blue-50/40");
+  }
+}
+
+document.addEventListener("click", (e) => {
+  const wrapper = document.getElementById("instansiDropdownWrapper");
+  if (wrapper && !wrapper.contains(e.target)) {
+    document.getElementById("instansiDropdownMenu").classList.add("hidden");
+  }
+});
+
+// --- FAVORIT & COMPARE ---
 function toggleFavorite(event, uid) {
   event.stopPropagation();
   if (favorites.has(uid)) favorites.delete(uid);
@@ -152,7 +238,7 @@ function openCompareModal() {
 
   const items = compareList.map(uid => allData.find(d => d.uid === uid)).filter(Boolean);
   if (!items.length) {
-    content.innerHTML = `<p class="text-sm text-slate-500 text-center py-8">Belum ada formasi dipilih. Klik tombol <b>+ Bandingkan</b> pada maksimal 3 kartu formasi terlebih dahulu.</p>`;
+    content.innerHTML = `<p class="text-sm text-slate-500 text-center py-8">Belum ada formasi dipilih. Klik tombol <b>+ Banding</b> pada maksimal 3 kartu formasi terlebih dahulu.</p>`;
     return;
   }
 
@@ -260,6 +346,7 @@ function render(resetLimit = true) {
 
   let filtered = allData.filter(d => {
     if (onlyFav && !favorites.has(d.uid)) return false;
+    if (selectedInstansi.size > 0 && !selectedInstansi.has(d.instansi)) return false;
     const matchKw = (d.jabatan || "").toLowerCase().includes(kw) || (d.instansi || "").toLowerCase().includes(kw);
     const matchWil = (d.lokasi || "").toLowerCase().includes(wil);
     const matchJenis = !jenis || (d.jenis || "").toUpperCase().includes(jenis);
@@ -712,6 +799,7 @@ fetch("data_formasi.json")
   .then(res => res.json())
   .then(data => {
     allData = data.map(enrichItem);
+    buildInstansiDropdown(allData);
     document.getElementById("favCount").innerText = favorites.size;
     render(true);
   })
