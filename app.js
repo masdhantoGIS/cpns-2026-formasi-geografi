@@ -718,3 +718,23 @@ fetch("data_formasi.json")
   .catch(() => {
     document.getElementById("statsBadge").innerText = "Gagal memuat data_formasi.json";
   });
+
+fetch("https://api.github.com/repos/masdhantoGIS/cpns-2026-formasi-geografi/commits?path=data_formasi.json&page=1&per_page=1")
+  .then(res => res.json())
+  .then(commits => {
+    const badge = document.getElementById("lastUpdateBadge");
+    if (Array.isArray(commits) && commits[0]?.commit?.committer?.date) {
+      const tgl = new Date(commits[0].commit.committer.date);
+      const formatID = tgl.toLocaleDateString("id-ID", {
+        day: "numeric", month: "short", year: "numeric",
+        hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta"
+      });
+      badge.innerText = `🕒 Update: ${formatID} WIB`;
+    } else {
+      badge.innerText = "🕒 Data Tersinkron";
+    }
+  })
+  .catch(() => {
+    const badge = document.getElementById("lastUpdateBadge");
+    if (badge) badge.innerText = "🕒 Data Tersinkron";
+  });
