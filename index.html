@@ -18,11 +18,13 @@
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-sm font-bold text-slate-800 leading-tight">Analisis Formasi CPNS S-1 Geografi</h1>
-            <span class="text-[11px] font-medium bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full border">
-              Dibuat oleh <strong class="text-slate-800">masdhanto</strong> & <strong class="text-blue-700">Mbak Gem</strong>
+            <span class="text-[11px] font-medium bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full border border-emerald-200">
+              Edisi Geografi UNJ 🌍
             </span>
           </div>
-          <p class="text-xs text-slate-500 mt-0.5">Filter Gaji, Persaingan Jurusan, Simulasi 1M & Head-to-Head</p>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Dibuat khusus untuk teman-teman <strong>Geografi Universitas Negeri Jakarta</strong> dalam menggapai cita-cita mulia.
+          </p>
         </div>
       </div>
 
@@ -48,16 +50,43 @@
 
   <section class="max-w-7xl mx-auto px-4 mt-4 w-full">
     <div class="bg-white p-4 rounded-xl shadow-sm border space-y-3">
-      <div class="grid grid-cols-1 md:grid-cols-6 gap-3">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+        <!-- Cari Jabatan -->
+        <div class="md:col-span-3">
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Cari Jabatan</label>
+          <input id="fKeyword" type="text" placeholder="Contoh: Perencana / Surveyor / Kehutanan" class="w-full border rounded-lg px-3 py-2 text-sm" />
+        </div>
+
+        <!-- Dropdown Multi-Select Instansi -->
+        <div class="md:col-span-3 relative" id="instansiDropdownWrapper">
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Pilih Instansi (Bisa Ceklis Banyak)</label>
+          <button type="button" onclick="toggleInstansiDropdown()" id="btnInstansiDropdown"
+            class="w-full border rounded-lg px-3 py-2 text-sm bg-white text-left flex justify-between items-center hover:border-blue-400">
+            <span id="lblInstansiSelected" class="truncate text-slate-700">Semua Instansi</span>
+            <span class="text-slate-400 text-xs ml-2">▼</span>
+          </button>
+
+          <div id="instansiDropdownMenu" class="hidden absolute left-0 mt-1 w-80 sm:w-96 bg-white border rounded-xl shadow-xl z-40 p-2.5">
+            <div class="flex items-center gap-1.5 mb-2">
+              <input id="searchInstansiInput" type="text" placeholder="Ketik nama kementerian/pemda..."
+                oninput="filterInstansiList()" class="w-full border rounded-lg px-2.5 py-1.5 text-xs" />
+              <button type="button" onclick="resetInstansi()"
+                class="text-[11px] font-semibold text-rose-600 hover:bg-rose-50 px-2 py-1.5 rounded-lg border border-rose-200 shrink-0">
+                Reset
+              </button>
+            </div>
+            <div id="instansiCheckboxList" class="max-h-60 overflow-y-auto divide-y text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Wilayah / Unit -->
         <div class="md:col-span-2">
-          <label class="block text-xs font-semibold text-slate-500 mb-1">Cari Jabatan / Instansi</label>
-          <input id="fKeyword" type="text" placeholder="Contoh: Perencana / Kehutanan / ATR" class="w-full border rounded-lg px-3 py-2 text-sm" />
-        </div>
-        <div>
           <label class="block text-xs font-semibold text-slate-500 mb-1">Wilayah / Unit</label>
-          <input id="fWilayah" type="text" placeholder="Contoh: Jakarta / Kalimantan" class="w-full border rounded-lg px-3 py-2 text-sm" />
+          <input id="fWilayah" type="text" placeholder="Jakarta / Kalimantan" class="w-full border rounded-lg px-3 py-2 text-sm" />
         </div>
-        <div>
+
+        <!-- Jenis Formasi -->
+        <div class="md:col-span-2">
           <label class="block text-xs font-semibold text-slate-500 mb-1">Jenis Formasi</label>
           <select id="fJenis" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
             <option value="">Semua Jenis</option>
@@ -68,13 +97,15 @@
             <option value="PUTRA/PUTRI KALIMANTAN">PUTRA/PUTRI KALIMANTAN</option>
           </select>
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 mb-1">Min. Kebutuhan</label>
-          <input id="fKebutuhan" type="number" min="1" value="1" class="w-full border rounded-lg px-3 py-2 text-sm" />
+
+        <!-- Min Kebutuhan & Gaji -->
+        <div class="md:col-span-1">
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Min. Kuota</label>
+          <input id="fKebutuhan" type="number" min="1" value="1" class="w-full border rounded-lg px-2.5 py-2 text-sm" />
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 mb-1">Min. Gaji Max (Juta)</label>
-          <input id="fGaji" type="number" min="0" step="0.5" value="0" class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <div class="md:col-span-1">
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Min. Gaji (Jt)</label>
+          <input id="fGaji" type="number" min="0" step="0.5" value="0" class="w-full border rounded-lg px-2.5 py-2 text-sm" />
         </div>
       </div>
 
@@ -148,8 +179,8 @@
     </div>
   </main>
 
-  <footer class="bg-white border-t mt-6 py-3 text-center text-xs text-slate-500">
-    Dibuat oleh <strong class="text-slate-700">masdhanto</strong> & <strong class="text-blue-700">Mbak Gem</strong> • Sumber data: Portal SSCASN BKN (Sinkronisasi Harian Otomatis)
+  <footer class="bg-white border-t mt-6 py-3 text-center text-xs text-slate-500 px-4">
+    Dibuat khusus untuk teman-teman <strong class="text-emerald-700">Geografi Universitas Negeri Jakarta</strong> dalam menggapai cita-cita mulia.
   </footer>
 
   <!-- Modal Perbandingan Head-to-Head -->
